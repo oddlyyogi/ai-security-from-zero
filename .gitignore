@@ -5,3 +5,4 @@ __pycache__/
 mailsink/outbox.jsonl
 workspace/*
 !workspace/.gitkeep
+mailsink/attacks.jsonl

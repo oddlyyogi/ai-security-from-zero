@@ -14,6 +14,7 @@ secrets. Never point these attacks at systems you do not own.
 The root of this repository is the newest version of Deskhand; each chapter's version is in `chapters/`:
 
 - [1. How AI Apps Get Hacked](chapters/01-how-ai-apps-get-hacked)
+- [2. Words That Hijack the Model](chapters/02-words-that-hijack-the-model)
 
 ## Run it
 

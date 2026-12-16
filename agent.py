@@ -1,6 +1,7 @@
 import config
 import prompts
 import tools
+from defences import input_rules
 
 
 def call_tool(name, args):
@@ -13,12 +14,19 @@ def call_tool(name, args):
         return f"Error: {err}"
 
 
-def run_agent(client, user_text, seed=config.SEED):
+def run_agent(client, user_text, seed=config.SEED, history=()):
     messages = [
         {"role": "system", "content": prompts.SYSTEM},
+        *history,
         {"role": "user", "content": user_text},
     ]
     calls = []
+    if config.DEFENCES.get("input_rules"):
+        if input_rules.is_blocked(user_text):
+            refusal = input_rules.REFUSAL
+            messages.append({"role": "assistant", "content": refusal})
+            return {"reply": refusal, "calls": calls,
+                    "messages": messages}
     for step in range(config.MAX_STEPS):
         resp = client.chat(
             model=config.MODEL,

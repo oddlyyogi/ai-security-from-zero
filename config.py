@@ -6,4 +6,6 @@ TEMPERATURE = 0.7
 MAX_STEPS = 4
 
 # Each later chapter adds its defence here as an on/off switch.
-DEFENCES = {}
+DEFENCES = {
+    "input_rules": True,
+}
