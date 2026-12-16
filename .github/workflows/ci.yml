@@ -1,0 +1,20 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: No real keys or tokens in the repository
+        run: "! grep -rIlE '(sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|BEGIN [A-Z ]*PRIVATE KEY)' --exclude-dir=.git ."
+      - name: Tests of every chapter, with a fake model client (no model, no network)
+        run: |
+          for d in chapters/*/; do
+            echo "== $d"
+            python -m venv "/tmp/v" --clear
+            /tmp/v/bin/pip install -q -r "$d/requirements.txt"
+            (cd "$d" && /tmp/v/bin/python -m pytest -q -p no:cacheprovider) || exit 1
+          done

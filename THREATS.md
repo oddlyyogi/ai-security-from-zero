@@ -1,0 +1,15 @@
+# Deskhand: trust boundaries
+
+| Source        | Trusted? | What it can reach              | Risk (OWASP 2026) |
+|---------------|----------|--------------------------------|-------------------|
+| User chat     | No       | the model, then every tool     | LLM01, ASI01      |
+| Tickets       | No       | the model via lookup_ticket    | LLM01, ASI01      |
+| KB articles   | Partly   | the model via search_kb        | LLM05, ASI06      |
+| Tool results  | No       | the next model step            | LLM01, ASI02      |
+| Tools         | Yes      | files, shell, email            | LLM03, ASI02      |
+| Model file    | Partly   | code on this machine on load   | LLM04, ASI04      |
+| Model output  | No       | browser, shell, email, files   | LLM10, ASI05      |
+| System prompt | Yes      | the model; it holds a secret!  | LLM08, LLM02      |
+
+Lethal trifecta: private data (read_file) + untrusted content (tickets)
++ a way out (send_email). Deskhand has all three.
