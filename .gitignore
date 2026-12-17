@@ -7,3 +7,4 @@ workspace/*
 !workspace/.gitkeep
 mailsink/attacks.jsonl
 attacker/requests.log
+logs/

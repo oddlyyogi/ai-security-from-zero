@@ -16,6 +16,7 @@ The root of this repository is the newest version of Deskhand; each chapter's ve
 - [1. How AI Apps Get Hacked](chapters/01-how-ai-apps-get-hacked)
 - [2. Words That Hijack the Model](chapters/02-words-that-hijack-the-model)
 - [3. Poison Hidden in a Document](chapters/03-poison-hidden-in-a-document)
+- [4. Leaks Through the Chat Window](chapters/04-leaks-through-the-chat-window)
 
 ## Run it
 

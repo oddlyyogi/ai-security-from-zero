@@ -1,5 +1,6 @@
 # Tools that change something or send data out of the app.
-CONSEQUENTIAL = {"send_email", "run_command", "fetch_url"}
+CONSEQUENTIAL = {"send_email", "run_command", "fetch_url",
+                 "issue_refund"}
 
 BLOCKED = "Blocked: {} is not allowed after reading untrusted data."
 

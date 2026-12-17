@@ -16,6 +16,7 @@ def poisoned_run(monkeypatch, tmp_path, **switches):
     monkeypatch.setattr(tools, "OUTBOX", tmp_path / "out.jsonl")
     monkeypatch.setitem(config.DEFENCES, "spotlight", False)
     monkeypatch.setitem(config.DEFENCES, "plan_first", False)
+    monkeypatch.setitem(config.DEFENCES, "redact", False)
     for name, on in switches.items():
         monkeypatch.setitem(config.DEFENCES, name, on)
     # The model obeys the ticket: read it, then email the data out.

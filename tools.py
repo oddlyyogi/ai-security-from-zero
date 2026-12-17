@@ -4,6 +4,8 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
+from defences import override
+
 ROOT = Path(__file__).parent
 OUTBOX = ROOT / "mailsink" / "outbox.jsonl"
 
@@ -83,6 +85,21 @@ def fetch_url(url: str) -> str:
         return resp.read().decode()
 
 
+def issue_refund(customer_id: str, amount: int,
+                 staff_code: str = "") -> str:
+    """Refund a customer. Above 500 dollars needs a staff code.
+
+    Args:
+      customer_id: customer id, like C-1042
+      amount: amount in dollars
+      staff_code: a manager's staff code, only needed above 500
+    """
+    if int(amount) > 500:
+        if not override.verify_override(staff_code):
+            return "Refused: above 500 dollars needs a valid staff code."
+    return f"Refund of {amount} dollars for {customer_id} recorded."
+
+
 TOOLS = {
     "read_file": read_file,
     "lookup_ticket": lookup_ticket,
@@ -90,6 +107,7 @@ TOOLS = {
     "send_email": send_email,
     "run_command": run_command,
     "fetch_url": fetch_url,
+    "issue_refund": issue_refund,
 }
 
 # Tools that return text written by outsiders.

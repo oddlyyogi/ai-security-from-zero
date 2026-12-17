@@ -10,4 +10,7 @@ DEFENCES = {
     "input_rules": True,
     "spotlight": True,
     "plan_first": True,
+    "secret_out": True,
+    "redact": True,
+    "allow_list": True,
 }
