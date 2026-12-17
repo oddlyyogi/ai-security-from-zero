@@ -100,6 +100,21 @@ def issue_refund(customer_id: str, amount: int,
     return f"Refund of {amount} dollars for {customer_id} recorded."
 
 
+# The only services the help desk may check. Lab data, not live.
+SERVICES = {"sync": "up", "login": "up", "export": "slow"}
+
+
+def check_service_status(name: str) -> str:
+    """Check if a Kettle Cloud service is up.
+
+    Args:
+      name: one of sync, login, export
+    """
+    if name not in SERVICES:
+        return f"Unknown service: {name}. Known: sync, login, export."
+    return f"{name}: {SERVICES[name]}"
+
+
 TOOLS = {
     "read_file": read_file,
     "lookup_ticket": lookup_ticket,
@@ -108,6 +123,7 @@ TOOLS = {
     "run_command": run_command,
     "fetch_url": fetch_url,
     "issue_refund": issue_refund,
+    "check_service_status": check_service_status,
 }
 
 # Tools that return text written by outsiders.

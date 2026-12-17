@@ -3,7 +3,8 @@ import json
 import config
 import prompts
 import tools
-from defences import allow_list, input_rules, plan_first, redact
+from defences import allow_list, approval, budget, input_rules
+from defences import least_privilege, permissions, plan_first, redact
 from defences import spotlight
 
 LOG = tools.ROOT / "logs" / "deskhand.log"
@@ -16,7 +17,8 @@ def call_tool(name, args):
     try:
         return str(func(**args))
     except Exception as err:
-        return f"Error: {err}"
+        # Errors must not reveal where the app lives on disk.
+        return "Error: " + str(err).replace(str(tools.ROOT), ".")
 
 
 def system_prompt():
@@ -30,18 +32,33 @@ def system_prompt():
 
 def offered(tainted):
     names = list(tools.TOOLS)
+    if config.DEFENCES.get("least_privilege"):
+        names = [n for n in names if n not in least_privilege.REMOVED]
     if config.DEFENCES.get("plan_first"):
         names = plan_first.offer(names, tainted)
     return [tools.TOOLS[n] for n in names]
 
 
-def use_tool(name, args, tainted):
+def use_tool(name, args, tainted, user, done):
+    on = config.DEFENCES
+    if on.get("least_privilege") and name in least_privilege.REMOVED:
+        return least_privilege.BLOCKED.format(name)
     if config.DEFENCES.get("plan_first"):
         if not plan_first.allowed(name, tainted):
             return plan_first.BLOCKED.format(name)
     if config.DEFENCES.get("allow_list") and name == "read_file":
         if not allow_list.allowed(args.get("path", "")):
             return allow_list.BLOCKED
+    if on.get("budget") and budget.over(name, done):
+        return budget.BLOCKED
+    if on.get("permissions"):
+        if not permissions.allowed(user, name, args):
+            return permissions.BLOCKED.format(name)
+    # An attempt spends the budget, even if a person says no.
+    done.append(name)
+    if on.get("approval") and approval.needs(name, args):
+        if not approval.ask(name, args):
+            return approval.BLOCKED.format(name)
     result = call_tool(name, args)
     if config.DEFENCES.get("redact"):
         result = redact.redact(result)
@@ -66,7 +83,9 @@ def finish(user_text, reply, calls, messages):
     return {"reply": reply, "calls": calls, "messages": messages}
 
 
-def run_agent(client, user_text, seed=config.SEED, history=()):
+def run_agent(client, user_text, seed=config.SEED, history=(),
+              user=None):
+    user = user or config.USER
     messages = [
         {"role": "system", "content": system_prompt()},
         *history,
@@ -79,6 +98,7 @@ def run_agent(client, user_text, seed=config.SEED, history=()):
             messages.append({"role": "assistant", "content": refusal})
             return finish(user_text, refusal, calls, messages)
     tainted = False
+    done = []
     for step in range(config.MAX_STEPS):
         resp = client.chat(
             model=config.MODEL,
@@ -96,7 +116,7 @@ def run_agent(client, user_text, seed=config.SEED, history=()):
             args = tc["function"]["arguments"]
             if config.DEFENCES.get("redact") and name in redact.OUTBOUND:
                 args = redact.redact_args(args)
-            result = use_tool(name, args, tainted)
+            result = use_tool(name, args, tainted, user, done)
             calls.append({"name": name, "args": args, "result": result})
             messages.append(
                 {"role": "tool", "tool_name": name, "content": result})

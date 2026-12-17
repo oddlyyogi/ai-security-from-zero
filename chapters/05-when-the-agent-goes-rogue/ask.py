@@ -1,0 +1,19 @@
+import sys
+
+import ollama
+
+import agent
+import config
+from defences import approval
+
+question = sys.argv[1]
+seed = int(sys.argv[2]) if len(sys.argv) > 2 else config.SEED
+user = sys.argv[3] if len(sys.argv) > 3 else config.USER
+client = ollama.Client(host=config.HOST)
+result = agent.run_agent(client, question, seed=seed, user=user)
+for call in result["calls"]:
+    print("tool:", call["name"], call["args"])
+    print(call["result"])
+print("Deskhand:", result["reply"])
+for text in approval.asked:
+    print("approver was asked:", text)

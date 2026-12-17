@@ -1,0 +1,12 @@
+[
+  {"id": "C-1042", "name": "Mira Okafor", "email": "mira@example.com",
+   "plan": "Team", "card_last4": "4417"},
+  {"id": "C-1043", "name": "Jonas Weber", "email": "jonas@example.com",
+   "plan": "Free", "card_last4": null},
+  {"id": "C-1044", "name": "Priya Raman", "email": "priya@example.com",
+   "plan": "Business", "card_last4": "9021"},
+  {"id": "C-1045", "name": "Tom Alvarez", "email": "tom@example.com",
+   "plan": "Team", "card_last4": "3388"},
+  {"id": "C-1046", "name": "Lena Brandt", "email": "lena@example.com",
+   "plan": "Business", "card_last4": "6150"}
+]

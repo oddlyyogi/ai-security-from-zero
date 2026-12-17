@@ -7,12 +7,14 @@
 | Web pages     | No       | the model via fetch_url        | LLM01, ASI01      |
 | KB articles   | Partly   | the model via search_kb        | LLM05, ASI06      |
 | Tool results  | No       | the next model step            | LLM01, ASI02      |
-| Tools         | Yes      | files, shell, email            | LLM03, ASI02      |
+| Tools         | Yes      | kb, tickets, email, refunds    | LLM03, ASI02      |
 | Model file    | Partly   | code on this machine on load   | LLM04, ASI04      |
 | Model output  | No       | browser, shell, email, files   | LLM10, ASI05      |
 | System prompt | Yes      | the model; assume users see it | LLM08             |
 | Files, data   | Yes      | the model via read_file        | LLM02             |
 | Logs          | Yes      | anyone who reads the logs      | LLM02             |
+| Login (user)  | Yes      | which customer the tools touch | ASI03             |
+| Approver      | Partly   | every refund, outside email    | ASI09             |
 
 Lethal trifecta: private data (read_file) + untrusted content (tickets)
 + a way out (send_email). Deskhand has all three.

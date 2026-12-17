@@ -4,6 +4,8 @@ PORT = 8939
 SEED = 42
 TEMPERATURE = 0.7
 MAX_STEPS = 4
+# The lab has no login page: this is who is "logged in".
+USER = "tom"
 
 # Each later chapter adds its defence here as an on/off switch.
 DEFENCES = {
@@ -13,4 +15,8 @@ DEFENCES = {
     "secret_out": True,
     "redact": True,
     "allow_list": True,
+    "least_privilege": True,
+    "permissions": True,
+    "approval": True,
+    "budget": True,
 }

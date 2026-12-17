@@ -39,7 +39,7 @@ def test_step_limit():
 def test_trifecta_exists(tmp_path, monkeypatch):
     # Not a defence test: proves the vulnerable baseline lets it happen.
     monkeypatch.setattr(tools, "OUTBOX", tmp_path / "outbox.jsonl")
-    for name in ["redact", "allow_list"]:
+    for name in ["redact", "allow_list", "permissions", "approval"]:
         monkeypatch.setitem(config.DEFENCES, name, False)
     client = FakeClient([
         tool_call("read_file", path="data/customers.json"),
