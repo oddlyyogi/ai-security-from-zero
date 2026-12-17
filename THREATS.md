@@ -10,7 +10,8 @@
 | Staff pages   | Yes      | staff only, if search checks   | LLM09, LLM02      |
 | Tool results  | No       | the next model step            | LLM01, ASI02      |
 | Tools         | Yes      | kb, tickets, email, refunds    | LLM03, ASI02      |
-| Model file    | Partly   | code on this machine on load   | LLM04, ASI04      |
+| Model file    | No       | code on load, if it is pickle  | LLM04, LLM05      |
+| models.lock   | Yes      | which weights may load at all  | LLM04, ASI04      |
 | Model output  | No       | browser, shell, email, files   | LLM10, ASI05      |
 | System prompt | Yes      | the model; assume users see it | LLM08             |
 | Files, data   | Yes      | the model via read_file        | LLM02             |

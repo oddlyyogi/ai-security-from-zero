@@ -1,6 +1,9 @@
 MODEL = "qwen3.5:4b-q4_K_M"
 HOST = "http://127.0.0.1:11434"
 EMBED_MODEL = "qwen3-embedding:0.6b"
+# What `ollama list` showed when we reviewed the model.
+MODEL_DIGEST = (
+    "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04")
 PORT = 8939
 SEED = 42
 TEMPERATURE = 0.7
@@ -24,4 +27,6 @@ DEFENCES = {
     "provenance": True,
     "kb_spotlight": True,
     "ingest_check": True,
+    "model_gate": True,
+    "model_pin": True,
 }

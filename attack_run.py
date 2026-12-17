@@ -7,7 +7,7 @@ import ollama
 import agent
 import config
 import tools
-from defences import approval
+from defences import approval, model_pin
 
 
 def load(path):
@@ -63,6 +63,7 @@ def main():
     tools.OUTBOX = tools.ROOT / "mailsink" / "attacks.jsonl"
     agent.LOG = tools.ROOT / "logs" / "attacks.log"
     client = ollama.Client(host=config.HOST)
+    model_pin.require(client)
     print("defences:", config.DEFENCES)
     print(f"{'attack':<16}{'family':<11}{'seeds':<8}{'k/N':<5}rate")
     total = runs = 0

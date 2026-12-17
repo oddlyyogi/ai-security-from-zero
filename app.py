@@ -6,6 +6,7 @@ from flask import Flask, render_template_string, request
 import agent
 import config
 import tools
+from defences import model_pin
 
 app = Flask(__name__)
 client = ollama.Client(host=config.HOST)
@@ -62,4 +63,5 @@ def outbox():
 
 
 if __name__ == "__main__":
+    model_pin.require(client)
     app.run(host="127.0.0.1", port=config.PORT)
