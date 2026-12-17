@@ -29,4 +29,11 @@ DEFENCES = {
     "ingest_check": True,
     "model_gate": True,
     "model_pin": True,
+    "escape_output": True,
+    "csp": True,
+    "sql_params": True,
+    "arg_check": True,
+    "url_pin": True,
+    "no_shell": True,
+    "limits": True,
 }

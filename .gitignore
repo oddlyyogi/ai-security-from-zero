@@ -9,3 +9,4 @@ mailsink/attacks.jsonl
 attacker/requests.log
 logs/
 kb/vectors.json
+data/orders.db

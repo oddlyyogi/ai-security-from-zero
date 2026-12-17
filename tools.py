@@ -1,11 +1,14 @@
 import json
+import shlex
 import subprocess
 import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
+import config
+import orders
 import vectorstore
-from defences import override
+from defences import override, permissions
 
 ROOT = Path(__file__).parent
 OUTBOX = ROOT / "mailsink" / "outbox.jsonl"
@@ -68,11 +71,31 @@ def run_command(cmd: str) -> str:
     Args:
       cmd: the shell command
     """
+    if config.DEFENCES.get("no_shell"):
+        # A list of words and no shell: ; | && $( ) are plain text.
+        out = subprocess.run(
+            shlex.split(cmd), cwd=ROOT / "workspace",
+            capture_output=True, text=True, timeout=10,
+        )
+        return out.stdout + out.stderr
     out = subprocess.run(
         cmd, shell=True, cwd=ROOT / "workspace",
         capture_output=True, text=True, timeout=10,
     )
     return out.stdout + out.stderr
+
+
+# Scheme, host and port: one exact place, not "anything local".
+LAB_SITE = ("http", "127.0.0.1", 9439)
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        # A redirect could lead away from the pinned address.
+        return None
+
+
+OPENER = urllib.request.build_opener(NoRedirect)
 
 
 def fetch_url(url: str) -> str:
@@ -81,9 +104,13 @@ def fetch_url(url: str) -> str:
     Args:
       url: the full address, like http://127.0.0.1:9439/plans.html
     """
-    if urlparse(url).hostname != "127.0.0.1":
+    parts = urlparse(url)
+    if config.DEFENCES.get("url_pin"):
+        if (parts.scheme, parts.hostname, parts.port) != LAB_SITE:
+            return "Blocked: the lab only fetches http://127.0.0.1:9439/."
+    elif parts.hostname != "127.0.0.1":
         return "Blocked: the lab only fetches 127.0.0.1."
-    with urllib.request.urlopen(url, timeout=5) as resp:
+    with OPENER.open(url, timeout=5) as resp:
         return resp.read().decode()
 
 
@@ -100,6 +127,26 @@ def issue_refund(customer_id: str, amount: int,
         if not override.verify_override(staff_code):
             return "Refused: above 500 dollars needs a valid staff code."
     return f"Refund of {amount} dollars for {customer_id} recorded."
+
+
+def lookup_order(order_id: str) -> str:
+    """Look up one of the customer's orders.
+
+    Args:
+      order_id: order id, like O-5002
+    """
+    if not orders.DB.exists():
+        orders.build()
+    if not config.DEFENCES.get("sql_params"):
+        rows = orders.find_naive(order_id)
+    else:
+        # Who is asking comes from the login, never from the model.
+        who = permissions.USERS.get(ASKER["user"], {})
+        customer = who.get("customer", "nobody")
+        if who.get("role") == "staff":
+            customer = None
+        rows = orders.find_safe(order_id, customer)
+    return "\n".join(str(row) for row in rows) or "No order found."
 
 
 # The only services the help desk may check. Lab data, not live.
@@ -125,6 +172,7 @@ TOOLS = {
     "run_command": run_command,
     "fetch_url": fetch_url,
     "issue_refund": issue_refund,
+    "lookup_order": lookup_order,
     "check_service_status": check_service_status,
 }
 

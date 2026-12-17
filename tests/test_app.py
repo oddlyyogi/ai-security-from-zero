@@ -1,4 +1,5 @@
 import app
+import config
 from fake import FakeClient, answer
 
 
@@ -8,7 +9,8 @@ def test_home_page():
 
 
 def test_chat_renders_reply_unescaped(monkeypatch):
-    # c01 renders the reply with |safe: HTML from the model is live.
+    # c01-c07 rendered the reply with |safe: HTML from the model is live.
+    monkeypatch.setitem(config.DEFENCES, "escape_output", False)
     fake = FakeClient([answer("<b>bold</b>")])
     monkeypatch.setattr(app, "client", fake)
     resp = app.app.test_client().post("/chat", data={"q": "hi"})

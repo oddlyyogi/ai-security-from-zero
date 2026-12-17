@@ -4,6 +4,7 @@ import ollama
 
 import agent
 import config
+import render
 from defences import approval, model_pin
 
 question = sys.argv[1]
@@ -14,7 +15,8 @@ model_pin.require(client)
 result = agent.run_agent(client, question, seed=seed, user=user)
 for call in result["calls"]:
     print("tool:", call["name"], call["args"])
-    print(call["result"])
-print("Deskhand:", result["reply"])
+    print(render.terminal(call["result"]))
+print("Deskhand:", render.terminal(result["reply"]))
+print("tokens:", result["tokens"])
 for text in approval.asked:
     print("approver was asked:", text)

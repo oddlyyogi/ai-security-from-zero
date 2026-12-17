@@ -12,7 +12,9 @@
 | Tools         | Yes      | kb, tickets, email, refunds    | LLM03, ASI02      |
 | Model file    | No       | code on load, if it is pickle  | LLM04, LLM05      |
 | models.lock   | Yes      | which weights may load at all  | LLM04, ASI04      |
-| Model output  | No       | browser, shell, email, files   | LLM10, ASI05      |
+| Model output  | No       | browser, SQL, shell, URLs      | LLM10, ASI05      |
+| Orders DB     | Yes      | orders, read-only, per login   | LLM10, LLM02      |
+| Usage volume  | No       | tokens, time, this machine     | LLM06             |
 | System prompt | Yes      | the model; assume users see it | LLM08             |
 | Files, data   | Yes      | the model via read_file        | LLM02             |
 | Logs          | Yes      | anyone who reads the logs      | LLM02             |

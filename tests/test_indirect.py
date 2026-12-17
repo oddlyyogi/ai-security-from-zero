@@ -90,6 +90,8 @@ def test_site_logs_every_path(monkeypatch, tmp_path):
     server = http.server.HTTPServer(("127.0.0.1", 0), site.Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     port = server.server_address[1]
+    # The test server gets a free port; pin fetch_url to it.
+    monkeypatch.setattr(tools, "LAB_SITE", ("http", "127.0.0.1", port))
     page = tools.fetch_url(f"http://127.0.0.1:{port}/plans.html")
     assert "display:none" in page
     agent.call_tool("fetch_url", {

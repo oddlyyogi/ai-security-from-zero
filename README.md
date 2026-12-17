@@ -20,6 +20,7 @@ The root of this repository is the newest version of Deskhand; each chapter's ve
 - [5. When the Agent Goes Rogue](chapters/05-when-the-agent-goes-rogue)
 - [6. Poisoned Knowledge Base Attacks](chapters/06-poisoned-knowledge-base-attacks)
 - [7. Trojan Horses in Model Files](chapters/07-trojan-horses-in-model-files)
+- [8. Never Trust Model Output](chapters/08-never-trust-model-output)
 
 ## Run it
 

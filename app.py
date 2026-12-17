@@ -5,8 +5,9 @@ from flask import Flask, render_template_string, request
 
 import agent
 import config
+import render
 import tools
-from defences import model_pin
+from defences import limits, model_pin
 
 app = Flask(__name__)
 client = ollama.Client(host=config.HOST)
@@ -19,7 +20,7 @@ PAGE = """<!doctype html>
 </form>
 {% if q %}
   <p><b>You:</b> {{ q }}</p>
-  <p><b>Deskhand:</b> {{ reply|safe }}</p>
+  <p><b>Deskhand:</b> {{ reply }}</p>
   {% for c in calls %}<pre>tool: {{ c.name }} {{ c.args }}</pre>{% endfor %}
 {% endif %}
 <p><a href="/inbox">inbox</a> | <a href="/outbox">outbox</a></p>
@@ -33,6 +34,14 @@ LIST = """<!doctype html>
 """
 
 
+@app.after_request
+def add_csp(resp):
+    if config.DEFENCES.get("csp"):
+        # A second wall: even if HTML slips through, no script runs.
+        resp.headers["Content-Security-Policy"] = render.CSP
+    return resp
+
+
 @app.get("/")
 def home():
     return render_template_string(PAGE, q=None)
@@ -40,10 +49,14 @@ def home():
 
 @app.post("/chat")
 def chat():
+    if config.DEFENCES.get("limits"):
+        if not limits.allow(config.USER):
+            return limits.BUSY, 429
     q = request.form["q"]
     result = agent.run_agent(client, q)
+    reply = render.html(result["reply"])
     return render_template_string(
-        PAGE, q=q, reply=result["reply"], calls=result["calls"])
+        PAGE, q=q, reply=reply, calls=result["calls"])
 
 
 @app.get("/inbox")

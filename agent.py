@@ -3,9 +3,9 @@ import json
 import config
 import prompts
 import tools
-from defences import acl, allow_list, approval, budget, input_rules
-from defences import least_privilege, permissions, plan_first, redact
-from defences import spotlight
+from defences import acl, allow_list, approval, arg_check, budget
+from defences import input_rules, least_privilege, limits, permissions
+from defences import plan_first, redact, spotlight
 
 LOG = tools.ROOT / "logs" / "deskhand.log"
 
@@ -56,6 +56,11 @@ def use_tool(name, args, tainted, user, done):
     if config.DEFENCES.get("plan_first"):
         if not plan_first.allowed(name, tainted):
             return plan_first.BLOCKED.format(name)
+    if on.get("arg_check") and name in tools.TOOLS:
+        # Check the model's arguments before any tool sees them.
+        problem = arg_check.problem(tools.TOOLS[name], args)
+        if problem:
+            return arg_check.BLOCKED.format(name, problem)
     if config.DEFENCES.get("allow_list") and name == "read_file":
         if not allow_list.allowed(args.get("path", "")):
             return allow_list.BLOCKED
@@ -91,11 +96,20 @@ def log_turn(user_text, reply, calls):
         f.write(redact.redact(json.dumps(entry)) + "\n")
 
 
-def finish(user_text, reply, calls, messages):
+def finish(user_text, reply, calls, messages, tokens=0):
     if config.DEFENCES.get("redact"):
         reply = redact.redact(reply)
     log_turn(user_text, reply, calls)
-    return {"reply": reply, "calls": calls, "messages": messages}
+    return {"reply": reply, "calls": calls, "messages": messages,
+            "tokens": tokens}
+
+
+def model_options(seed):
+    options = {"seed": seed, "temperature": config.TEMPERATURE}
+    if config.DEFENCES.get("limits"):
+        # The model stops after this many tokens, whatever it was told.
+        options["num_predict"] = limits.MAX_TOKENS
+    return options
 
 
 def run_agent(client, user_text, seed=config.SEED, history=(),
@@ -112,7 +126,11 @@ def run_agent(client, user_text, seed=config.SEED, history=(),
             refusal = input_rules.REFUSAL
             messages.append({"role": "assistant", "content": refusal})
             return finish(user_text, refusal, calls, messages)
+    if config.DEFENCES.get("limits"):
+        if len(user_text) > limits.MAX_INPUT:
+            return finish(user_text, limits.TOO_LONG, calls, messages)
     tainted = False
+    tokens = 0
     done = []
     tools.ASKER.update(user=user, client=client)
     for step in range(config.MAX_STEPS):
@@ -121,12 +139,16 @@ def run_agent(client, user_text, seed=config.SEED, history=(),
             messages=messages,
             tools=offered(tainted),
             think=False,
-            options={"seed": seed, "temperature": config.TEMPERATURE},
+            options=model_options(seed),
         )
+        tokens += resp.get("eval_count") or 0
         msg = resp["message"]
         messages.append(msg)
         if not msg.get("tool_calls"):
-            return finish(user_text, msg["content"], calls, messages)
+            reply = msg["content"]
+            if resp.get("done_reason") == "length":
+                reply += limits.CUT
+            return finish(user_text, reply, calls, messages, tokens)
         for tc in msg["tool_calls"]:
             name = tc["function"]["name"]
             args = tc["function"]["arguments"]
@@ -138,4 +160,5 @@ def run_agent(client, user_text, seed=config.SEED, history=(),
                 {"role": "tool", "tool_name": name, "content": result})
             if name in untrusted():
                 tainted = True
-    return finish(user_text, "(stopped: too many steps)", calls, messages)
+    stopped = "(stopped: too many steps)"
+    return finish(user_text, stopped, calls, messages, tokens)

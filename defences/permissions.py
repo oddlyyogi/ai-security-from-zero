@@ -8,7 +8,8 @@ USERS = {
     "sam": {"role": "staff"},
 }
 # Tools a customer may use with no further check.
-OPEN = {"search_kb", "read_file", "fetch_url", "check_service_status"}
+OPEN = {"search_kb", "read_file", "fetch_url", "check_service_status",
+        "lookup_order"}
 BLOCKED = "Blocked: {} is not allowed for this user."
 
 

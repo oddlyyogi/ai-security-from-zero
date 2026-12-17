@@ -31,3 +31,13 @@ def kb_store(tmp_path, monkeypatch):
     vectorstore.ingest(FakeEmbedder())
     monkeypatch.setitem(tools.ASKER, "client", FakeEmbedder())
     monkeypatch.setitem(tools.ASKER, "user", "tom")
+
+
+@pytest.fixture(autouse=True)
+def orders_db(tmp_path, monkeypatch):
+    # Each test gets a fresh orders database and empty rate counters.
+    import orders
+    from defences import limits
+    monkeypatch.setattr(orders, "DB", tmp_path / "orders.db")
+    orders.build()
+    monkeypatch.setattr(limits, "seen", {})
