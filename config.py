@@ -36,4 +36,5 @@ DEFENCES = {
     "url_pin": True,
     "no_shell": True,
     "limits": True,
+    "read_owner": True,
 }

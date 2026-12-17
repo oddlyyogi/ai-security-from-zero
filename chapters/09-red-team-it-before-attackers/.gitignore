@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+mailsink/outbox.jsonl
+workspace/*
+!workspace/.gitkeep
+mailsink/attacks.jsonl
+attacker/requests.log
+logs/
+kb/vectors.json
+data/orders.db
+redteam/report.json

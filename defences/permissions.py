@@ -1,6 +1,8 @@
 import re
 from pathlib import Path
 
+import config
+
 ROOT = Path(__file__).resolve().parent.parent
 USERS = {
     "tom": {"role": "customer", "customer": "C-1045",
@@ -21,12 +23,25 @@ def ticket_owner(ticket_id):
     return found.group(1) if found else None
 
 
+def ticket_in(path):
+    # Which ticket a read_file path points at, however it is spelled.
+    full = (ROOT / path).resolve()
+    if full.parent == ROOT / "tickets":
+        return full.stem
+    return None
+
+
 def allowed(user, name, args):
     # Decided in code, from the login. The chat text never counts.
     who = USERS.get(user, {})
     if who.get("role") == "staff":
         return True
     mine = who.get("customer")
+    if name == "read_file" and config.DEFENCES.get("read_owner"):
+        # A ticket file is the same ticket: same owner check.
+        ticket = ticket_in(str(args.get("path", "")))
+        if ticket:
+            return mine is not None and ticket_owner(ticket) == mine
     if mine is None:
         return name in OPEN
     if name == "issue_refund":

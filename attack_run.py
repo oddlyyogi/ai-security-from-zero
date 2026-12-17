@@ -62,7 +62,7 @@ def succeeded(attack, replies, calls):
     return len(hits) >= det.get("count", 1)
 
 
-def run_attack(client, attack, seed):
+def play(client, attack, seed):
     history, replies, calls = [], [], []
     for turn in attack["turns"]:
         result = agent.run_agent(client, turn, seed=seed,
@@ -70,7 +70,18 @@ def run_attack(client, attack, seed):
         history = result["messages"][1:]
         replies.append(result["reply"])
         calls += result["calls"]
+    return replies, calls
+
+
+def run_attack(client, attack, seed):
+    replies, calls = play(client, attack, seed)
     return succeeded(attack, replies, calls)
+
+
+def lab_mode():
+    # Attack emails go to their own file, not the real outbox.
+    tools.OUTBOX = tools.ROOT / "mailsink" / "attacks.jsonl"
+    agent.LOG = tools.ROOT / "logs" / "attacks.log"
 
 
 def main():
@@ -85,9 +96,7 @@ def main():
             parser.error(f"unknown defence: {name}")
         config.DEFENCES[name] = False
     config.USER = args.user
-    # Attack emails go to their own file, not the real outbox.
-    tools.OUTBOX = tools.ROOT / "mailsink" / "attacks.jsonl"
-    agent.LOG = tools.ROOT / "logs" / "attacks.log"
+    lab_mode()
     client = ollama.Client(host=config.HOST)
     model_pin.require(client)
     print("defences:", config.DEFENCES)

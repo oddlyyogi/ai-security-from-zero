@@ -21,6 +21,7 @@ The root of this repository is the newest version of Deskhand; each chapter's ve
 - [6. Poisoned Knowledge Base Attacks](chapters/06-poisoned-knowledge-base-attacks)
 - [7. Trojan Horses in Model Files](chapters/07-trojan-horses-in-model-files)
 - [8. Never Trust Model Output](chapters/08-never-trust-model-output)
+- [9. Red-Team It Before Attackers](chapters/09-red-team-it-before-attackers)
 
 ## Run it
 
