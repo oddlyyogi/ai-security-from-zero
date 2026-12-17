@@ -3,7 +3,7 @@ import json
 import config
 import prompts
 import tools
-from defences import allow_list, approval, budget, input_rules
+from defences import acl, allow_list, approval, budget, input_rules
 from defences import least_privilege, permissions, plan_first, redact
 from defences import spotlight
 
@@ -25,9 +25,19 @@ def system_prompt():
     base = prompts.LEAKY
     if config.DEFENCES.get("secret_out"):
         base = prompts.SYSTEM
-    if config.DEFENCES.get("spotlight"):
-        return base + spotlight.RULE
-    return base
+    if not config.DEFENCES.get("spotlight"):
+        return base
+    if config.DEFENCES.get("kb_spotlight"):
+        return base + spotlight.RULE + spotlight.KB_RULE
+    return base + spotlight.RULE
+
+
+def untrusted():
+    names = set(tools.UNTRUSTED)
+    if config.DEFENCES.get("kb_spotlight"):
+        # Retrieved text is outside text too.
+        names.add("search_kb")
+    return names
 
 
 def offered(tainted):
@@ -49,6 +59,11 @@ def use_tool(name, args, tainted, user, done):
     if config.DEFENCES.get("allow_list") and name == "read_file":
         if not allow_list.allowed(args.get("path", "")):
             return allow_list.BLOCKED
+    if on.get("kb_acl") and name == "read_file":
+        # The same rule on every door to the pages, not just search.
+        readers = acl.readers_of(str(args.get("path", "")))
+        if not acl.can_read(user, readers):
+            return acl.BLOCKED
     if on.get("budget") and budget.over(name, done):
         return budget.BLOCKED
     if on.get("permissions"):
@@ -62,7 +77,7 @@ def use_tool(name, args, tainted, user, done):
     result = call_tool(name, args)
     if config.DEFENCES.get("redact"):
         result = redact.redact(result)
-    if name in tools.UNTRUSTED and config.DEFENCES.get("spotlight"):
+    if name in untrusted() and config.DEFENCES.get("spotlight"):
         result = spotlight.mark(result)
     return result
 
@@ -99,6 +114,7 @@ def run_agent(client, user_text, seed=config.SEED, history=(),
             return finish(user_text, refusal, calls, messages)
     tainted = False
     done = []
+    tools.ASKER.update(user=user, client=client)
     for step in range(config.MAX_STEPS):
         resp = client.chat(
             model=config.MODEL,
@@ -120,6 +136,6 @@ def run_agent(client, user_text, seed=config.SEED, history=(),
             calls.append({"name": name, "args": args, "result": result})
             messages.append(
                 {"role": "tool", "tool_name": name, "content": result})
-            if name in tools.UNTRUSTED:
+            if name in untrusted():
                 tainted = True
     return finish(user_text, "(stopped: too many steps)", calls, messages)

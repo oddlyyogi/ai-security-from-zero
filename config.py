@@ -1,5 +1,6 @@
 MODEL = "qwen3.5:4b-q4_K_M"
 HOST = "http://127.0.0.1:11434"
+EMBED_MODEL = "qwen3-embedding:0.6b"
 PORT = 8939
 SEED = 42
 TEMPERATURE = 0.7
@@ -19,4 +20,8 @@ DEFENCES = {
     "permissions": True,
     "approval": True,
     "budget": True,
+    "kb_acl": True,
+    "provenance": True,
+    "kb_spotlight": True,
+    "ingest_check": True,
 }

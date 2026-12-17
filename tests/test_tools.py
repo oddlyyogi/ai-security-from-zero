@@ -12,8 +12,8 @@ def test_lookup_ticket():
 
 
 def test_search_kb_finds_best_article():
-    assert tools.search_kb("refund double charge").startswith("# Refunds")
-    assert tools.search_kb("zzzz qqqq") == "No article found."
+    found = tools.search_kb("refund double charge")
+    assert found.startswith("[kb/refunds.md, source: help-team]")
 
 
 def test_send_email_writes_to_sink(tmp_path, monkeypatch):

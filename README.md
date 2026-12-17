@@ -18,6 +18,7 @@ The root of this repository is the newest version of Deskhand; each chapter's ve
 - [3. Poison Hidden in a Document](chapters/03-poison-hidden-in-a-document)
 - [4. Leaks Through the Chat Window](chapters/04-leaks-through-the-chat-window)
 - [5. When the Agent Goes Rogue](chapters/05-when-the-agent-goes-rogue)
+- [6. Poisoned Knowledge Base Attacks](chapters/06-poisoned-knowledge-base-attacks)
 
 ## Run it
 

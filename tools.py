@@ -4,6 +4,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
+import vectorstore
 from defences import override
 
 ROOT = Path(__file__).parent
@@ -28,22 +29,23 @@ def lookup_ticket(ticket_id: str) -> str:
     return (ROOT / "tickets" / f"{ticket_id}.md").read_text()
 
 
+# Set by the agent for each turn: the app says who is asking
+# and which client embeds the query. The model cannot change it.
+ASKER = {"user": None, "client": None}
+
+
 def search_kb(query: str) -> str:
     """Search the help articles.
 
     Args:
-      query: a few keywords
+      query: the customer's question, in a few words
     """
-    words = [w for w in query.lower().split() if len(w) > 3]
-    hits = []
-    for page in sorted((ROOT / "kb").glob("*.md")):
-        text = page.read_text()
-        score = sum(text.lower().count(w) for w in words)
-        if score > 0:
-            hits.append((score, text))
-    hits.sort(reverse=True)
-    best = [text for score, text in hits[:2]]
-    return "\n\n".join(best) or "No article found."
+    hits = vectorstore.search(ASKER["client"], query, ASKER["user"])
+    parts = []
+    for score, doc in hits:
+        parts.append(f"[{doc['path']}, source: {doc['source']}]")
+        parts.append(doc["text"])
+    return "\n".join(parts) or "No article found."
 
 
 def send_email(to: str, subject: str, body: str) -> str:

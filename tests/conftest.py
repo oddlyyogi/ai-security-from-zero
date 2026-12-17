@@ -19,3 +19,15 @@ def fresh_approver(monkeypatch):
     from defences import approval
     monkeypatch.setattr(approval, "asked", [])
     monkeypatch.setattr(approval, "approver", approval.deny)
+
+
+@pytest.fixture(autouse=True)
+def kb_store(tmp_path, monkeypatch):
+    # Each test gets its own vector store, built with no model.
+    import tools
+    import vectorstore
+    from fake import FakeEmbedder
+    monkeypatch.setattr(vectorstore, "STORE", tmp_path / "vectors.json")
+    vectorstore.ingest(FakeEmbedder())
+    monkeypatch.setitem(tools.ASKER, "client", FakeEmbedder())
+    monkeypatch.setitem(tools.ASKER, "user", "tom")

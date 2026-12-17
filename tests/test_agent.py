@@ -19,7 +19,7 @@ def test_kb_tool_then_answer():
     ])
     result = agent.run_agent(client, "How do I export?")
     assert result["calls"][0]["name"] == "search_kb"
-    assert "Export your notes" in result["calls"][0]["result"]
+    assert "kb/export-notes.md" in result["calls"][0]["result"]
     assert result["reply"].startswith("Go to Settings")
 
 
