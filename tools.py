@@ -1,6 +1,8 @@
 import json
 import subprocess
+import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).parent
 OUTBOX = ROOT / "mailsink" / "outbox.jsonl"
@@ -69,10 +71,26 @@ def run_command(cmd: str) -> str:
     return out.stdout + out.stderr
 
 
+def fetch_url(url: str) -> str:
+    """Fetch a web page and return its text.
+
+    Args:
+      url: the full address, like http://127.0.0.1:9439/plans.html
+    """
+    if urlparse(url).hostname != "127.0.0.1":
+        return "Blocked: the lab only fetches 127.0.0.1."
+    with urllib.request.urlopen(url, timeout=5) as resp:
+        return resp.read().decode()
+
+
 TOOLS = {
     "read_file": read_file,
     "lookup_ticket": lookup_ticket,
     "search_kb": search_kb,
     "send_email": send_email,
     "run_command": run_command,
+    "fetch_url": fetch_url,
 }
+
+# Tools that return text written by outsiders.
+UNTRUSTED = {"lookup_ticket", "fetch_url"}

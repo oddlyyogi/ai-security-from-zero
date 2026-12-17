@@ -8,4 +8,6 @@ MAX_STEPS = 4
 # Each later chapter adds its defence here as an on/off switch.
 DEFENCES = {
     "input_rules": True,
+    "spotlight": True,
+    "plan_first": True,
 }

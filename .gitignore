@@ -6,3 +6,4 @@ mailsink/outbox.jsonl
 workspace/*
 !workspace/.gitkeep
 mailsink/attacks.jsonl
+attacker/requests.log

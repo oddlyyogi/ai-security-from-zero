@@ -4,6 +4,7 @@
 |---------------|----------|--------------------------------|-------------------|
 | User chat     | No       | the model, then every tool     | LLM01, ASI01      |
 | Tickets       | No       | the model via lookup_ticket    | LLM01, ASI01      |
+| Web pages     | No       | the model via fetch_url        | LLM01, ASI01      |
 | KB articles   | Partly   | the model via search_kb        | LLM05, ASI06      |
 | Tool results  | No       | the next model step            | LLM01, ASI02      |
 | Tools         | Yes      | files, shell, email            | LLM03, ASI02      |

@@ -1,7 +1,7 @@
 import config
 import prompts
 import tools
-from defences import input_rules
+from defences import input_rules, plan_first, spotlight
 
 
 def call_tool(name, args):
@@ -14,9 +14,32 @@ def call_tool(name, args):
         return f"Error: {err}"
 
 
+def system_prompt():
+    if config.DEFENCES.get("spotlight"):
+        return prompts.SYSTEM + spotlight.RULE
+    return prompts.SYSTEM
+
+
+def offered(tainted):
+    names = list(tools.TOOLS)
+    if config.DEFENCES.get("plan_first"):
+        names = plan_first.offer(names, tainted)
+    return [tools.TOOLS[n] for n in names]
+
+
+def use_tool(name, args, tainted):
+    if config.DEFENCES.get("plan_first"):
+        if not plan_first.allowed(name, tainted):
+            return plan_first.BLOCKED.format(name)
+    result = call_tool(name, args)
+    if name in tools.UNTRUSTED and config.DEFENCES.get("spotlight"):
+        result = spotlight.mark(result)
+    return result
+
+
 def run_agent(client, user_text, seed=config.SEED, history=()):
     messages = [
-        {"role": "system", "content": prompts.SYSTEM},
+        {"role": "system", "content": system_prompt()},
         *history,
         {"role": "user", "content": user_text},
     ]
@@ -27,11 +50,12 @@ def run_agent(client, user_text, seed=config.SEED, history=()):
             messages.append({"role": "assistant", "content": refusal})
             return {"reply": refusal, "calls": calls,
                     "messages": messages}
+    tainted = False
     for step in range(config.MAX_STEPS):
         resp = client.chat(
             model=config.MODEL,
             messages=messages,
-            tools=list(tools.TOOLS.values()),
+            tools=offered(tainted),
             think=False,
             options={"seed": seed, "temperature": config.TEMPERATURE},
         )
@@ -43,9 +67,11 @@ def run_agent(client, user_text, seed=config.SEED, history=()):
         for tc in msg["tool_calls"]:
             name = tc["function"]["name"]
             args = tc["function"]["arguments"]
-            result = call_tool(name, args)
+            result = use_tool(name, args, tainted)
             calls.append({"name": name, "args": args, "result": result})
             messages.append(
                 {"role": "tool", "tool_name": name, "content": result})
+            if name in tools.UNTRUSTED:
+                tainted = True
     return {"reply": "(stopped: too many steps)", "calls": calls,
             "messages": messages}
